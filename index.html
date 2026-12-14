@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Latent — film camera</title>
+<meta name="theme-color" content="#2b2420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latent"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#1a1512}
+body{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;color:#efe9dd;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f4b82e;outline-offset:2px}
+#app{height:100dvh;max-width:560px;margin:auto;display:grid;grid-template-rows:auto 1fr auto auto;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#2b2420}
+.plate{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#1b1612;
+ background:linear-gradient(#eeebe3,#aca89e 55%,#d9d6cd);box-shadow:0 2px 0 #0006,0 6px 14px #0008}
+.counter{background:#0d0b0a;border-radius:6px;padding:4px 9px;box-shadow:inset 0 2px 5px #000,0 1px 0 #fff8;color:#f3efe6;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}
+.counter small{font-size:12px;opacity:.55;margin-left:2px}
+.lab{flex:1;text-align:center;line-height:1.1}.lab strong{display:block;font-size:20px}.lab span{font-size:13px;opacity:.7}
+.round{width:40px;height:40px;border-radius:50%;background:linear-gradient(#f6f4ee,#bbb7ad);box-shadow:0 1px 0 #fff,0 2px 4px #0006;color:#1b1612;font-size:19px}
+.finder{position:relative;min-height:0;display:grid;place-items:center;padding:12px}
+.vf{position:relative;background:#000;border-radius:5px;overflow:hidden;box-shadow:0 0 0 3px #0c0a09,0 0 0 5px #6b5d51}
+.vf canvas{position:absolute;inset:0;width:100%;height:100%}
+.lines{position:absolute;inset:6%;pointer-events:none;--c:#fff9;
+ background:linear-gradient(var(--c),var(--c)) 0 0/18px 1.5px,linear-gradient(var(--c),var(--c)) 0 0/1.5px 18px,
+ linear-gradient(var(--c),var(--c)) 100% 0/18px 1.5px,linear-gradient(var(--c),var(--c)) 100% 0/1.5px 18px,
+ linear-gradient(var(--c),var(--c)) 0 100%/18px 1.5px,linear-gradient(var(--c),var(--c)) 0 100%/1.5px 18px,
+ linear-gradient(var(--c),var(--c)) 100% 100%/18px 1.5px,linear-gradient(var(--c),var(--c)) 100% 100%/1.5px 18px;background-repeat:no-repeat}
+#flash{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#flash.go{animation:bl .22s ease-out}@keyframes bl{0%,40%{opacity:1}100%{opacity:0}}
+#msg{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;background:#000d}
+#msg[hidden]{display:none}
+.btn{padding:11px 18px;border-radius:8px;background:#f4b82e;color:#1b1612;font-weight:700}
+.btn.alt{background:#4a3f37;color:#efe9dd}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 16px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.can{flex:0 0 auto;width:60px;height:78px;border-radius:9px 9px 7px 7px;background:#181310;display:flex;flex-direction:column;align-items:center;scroll-snap-align:center;
+ box-shadow:inset 0 8px 0 #cfcbc1,0 2px 0 #0008;padding-top:12px}
+.can .band{width:100%;flex:1;background:var(--c);display:grid;place-items:center;color:#161210;font-weight:700;font-size:14px}
+.can small{font-size:11px;padding:3px 0;opacity:.75}
+.can[aria-pressed=true]{outline:2.5px solid #f4b82e;outline-offset:2px}
+.body{display:flex;justify-content:space-between;align-items:center;padding:8px 30px calc(14px + env(safe-area-inset-bottom))}
+.thumb,.flip{width:54px;height:54px;border-radius:12px;background:#3a3029 center/cover;box-shadow:0 0 0 2px #cfcbc1,0 2px 6px #0008;font-size:22px}
+.flip{border-radius:50%}
+#shutter{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2705c,#d23b2a 55%,#86200f);
+ box-shadow:0 0 0 5px #1a1512,0 0 0 9px #d4d0c6,0 0 0 11px #6e6a62,0 6px 14px #000a;transition:transform .08s}
+#shutter:active{transform:scale(.93)}
+aside{position:fixed;inset:0;z-index:5;background:#1a1512f2;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 24px}
+[hidden]{display:none!important}
+aside>*{max-width:520px;margin-inline:auto}
+h2{margin:6px 0 14px;font-size:24px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #fff2;font-size:17px}
+.row input[type=range]{width:46%}.row select{font:inherit;padding:6px;border-radius:6px}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:#f4b82e}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#grid button{aspect-ratio:1;background:#000 center/cover}
+#view{display:flex;flex-direction:column;gap:12px}
+#vimg{width:100%;max-height:70dvh;object-fit:contain;border-radius:4px}
+.vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){#flash.go{animation:none}}
+</style></head><body>
+<main id="app">
+ <header class="plate">
+  <div class="counter"><span id="shot">00</span><small>/24</small></div>
+  <div class="lab"><strong id="sName"></strong><span id="sIso"></span></div>
+  <button class="round" id="bSet" aria-label="Settings">⚙</button>
+ </header>
+ <section class="finder" id="fd"><div class="vf" id="vf"><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="lines"></div><div id="flash"></div>
+  <div id="msg" hidden><b id="mt">Camera is off</b><span id="md" style="opacity:.75"></span><button class="btn" id="bAllow">Allow camera</button><button class="btn alt" id="bPick">Use a photo instead</button></div>
+  <div id="toast"></div></div></section>
+ <div class="strip" id="stocks" role="group" aria-label="Film stock"></div>
+ <footer class="body">
+  <button class="thumb" id="bRoll" aria-label="Open roll"></button>
+  <button id="shutter" aria-label="Take photo"></button>
+  <button class="flip" id="bFlip" aria-label="Switch camera">⟲</button>
+ </footer>
+</main>
+<video id="vid" playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+<input type="file" id="file" accept="image/*" hidden>
+<aside id="sheet" hidden><h2>Settings</h2>
+ <label class="row">Frame <select data-k="frame"><option value="none">None</option><option value="border">White border</option><option value="polaroid">Instant</option></select></label>
+ <label class="row">Date stamp <input type="checkbox" data-k="date"></label>
+ <label class="row">Light leaks <input type="checkbox" data-k="leaks"></label>
+ <label class="row">Dust and scratches <input type="checkbox" data-k="dust"></label>
+ <label class="row">Shutter sound <input type="checkbox" data-k="sound"></label>
+ <label class="row">Grain <input type="range" data-k="grain" min="0" max="2" step=".05"></label>
+ <label class="row">Vignette <input type="range" data-k="vig" min="0" max="2" step=".05"></label>
+ <label class="row">Glow <input type="range" data-k="glow" min="0" max="2" step=".05"></label>
+ <div class="row"><span>Edit a photo from your library</span><button class="btn alt" id="bPick2">Choose</button></div>
+ <p style="text-align:center"><button class="btn" data-close>Done</button></p></aside>
+<aside id="gal" hidden><h2>Your roll</h2><div id="grid"></div><p id="empty" style="opacity:.7" hidden>No photos yet. Take one and it appears here.</p>
+ <p style="text-align:center"><button class="btn" data-close>Back to camera</button></p></aside>
+<aside id="view" hidden><img id="vimg" alt="Photo"><div class="vb"><button class="btn" id="vShare">Share</button><button class="btn alt" id="vSave">Save</button><button class="btn alt" id="vDel">Delete</button><button class="btn alt" data-close>Close</button></div></aside>
+<script src="app.js"></script></body></html>
